@@ -1,3 +1,6 @@
+# Nov 2026 - 
+* breaks were making a horrible groan
+
 # August 2026 - 65683
 * oil, filter, and drain plug changed. Says "genuine" but plug seems a lil sus.
 * windshield fluid topped off. recall part working fine now.
