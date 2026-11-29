@@ -18,7 +18,7 @@ jobs:
         id: lb-site
         uses: actions/cache@v4
         with:
-          path: lb-site/target/debug/lb-site
+          path: lb-site/target/release/lb-site
           key: lb-site-${{ hashFiles('lb-site/Cargo.*', 'lb-site/rust-toolchain.toml', 'lb-site/src/**') }}
       - name: Build lb-site
         if: steps.lb-site.outputs.cache-hit != 'true'
@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config cmake libfontconfig1-dev libxkbcommon-x11-dev libglib2.0-dev libgtk-3-dev libgdk-pixbuf-2.0-dev
-          cargo build --locked
+          cargo build --release --locked
       - name: Cache Lockbook Data
         uses: actions/cache@v4
         with:
@@ -39,7 +39,7 @@ jobs:
           LB_ACCOUNT_SECRET: ${{ secrets.LB_ACCOUNT_SECRET }}
         run: |
           rm -rf src
-          lb-site/target/debug/lb-site parth.cafe src book welcome.md
+          lb-site/target/release/lb-site parth.cafe src book welcome.md
       - name: Mirror content
         if: github.ref == 'refs/heads/master'
         run: |
