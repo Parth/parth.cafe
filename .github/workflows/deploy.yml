@@ -9,7 +9,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     steps:
@@ -31,13 +31,27 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.lockbook
-          key: lb-site-data-${{ github.run_id }}
+          key: lockbook-${{ github.run_id }}
           restore-keys: |
-            lb-site-data-
+            lockbook-
       - name: Build Site
         env:
           LB_ACCOUNT_SECRET: ${{ secrets.LB_ACCOUNT_SECRET }}
-        run: lb-site/target/debug/lb-site parth.cafe book welcome.md
+        run: |
+          rm -rf src
+          lb-site/target/debug/lb-site parth.cafe src book welcome.md
+      - name: Mirror content
+        if: github.ref == 'refs/heads/master'
+        run: |
+          git config user.name "parth"
+          git config user.email "parth@mehrotra.me"
+          git add -A src
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "automated content update"
+            git push origin master
+          fi
       - name: Setup Pages
         if: github.ref == 'refs/heads/master'
         uses: actions/configure-pages@v4

@@ -25,7 +25,7 @@ pub struct Site {
 
 impl Site {
     fn read(folder: &str) -> Self {
-        let lb = Lb::init(Config::cli_config("lb-site")).unwrap();
+        let lb = Lb::init(Config::cli_config("cli")).unwrap();
         if lb.get_account().is_err() {
             let key = std::env::var("LB_ACCOUNT_SECRET").unwrap();
             lb.import_account(key.trim(), std::env::var("API_URL").ok().as_deref())
@@ -141,29 +141,40 @@ impl Site {
     }
 }
 
+fn write(to: &Path, bytes: impl AsRef<[u8]>) {
+    fs::create_dir_all(to.parent().unwrap()).unwrap();
+    fs::write(to, bytes).unwrap();
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [folder, out, home] = &args[..] else {
-        eprintln!("usage: lb-site <folder> <out> <home>");
+    let [folder, mirror, out, home] = &args[..] else {
+        eprintln!("usage: lb-site <folder> <mirror> <out> <home>");
         std::process::exit(1);
     };
-    let out = Path::new(out);
+    let (mirror, out) = (Path::new(mirror), Path::new(out));
     let site = Site::read(folder);
     let graph = graph::Graph::new(&site);
     let mut code = render::Code::default();
 
     for file in site.files.iter().filter(|f| f.is_document()) {
-        let to = out.join(site.url(file.id));
-        fs::create_dir_all(to.parent().unwrap()).unwrap();
+        let bytes = site.lb.read_document(file.id, false).unwrap();
+        write(
+            &mirror.join(site.files.path(file.id).trim_start_matches('/')),
+            &bytes,
+        );
         if is_note(file) {
-            let body = render::body(&site, file.id, &site.text(file.id), &mut code);
-            fs::write(to, page::page(&site, &graph, file.id, &body)).unwrap();
+            let body = render::body(&site, file.id, &String::from_utf8_lossy(&bytes), &mut code);
+            write(
+                &out.join(site.url(file.id)),
+                page::page(&site, &graph, file.id, &body),
+            );
         } else {
-            fs::write(to, site.lb.read_document(file.id, false).unwrap()).unwrap();
+            write(&out.join(site.url(file.id)), &bytes);
         }
     }
-    fs::write(out.join("style.css"), page::style()).unwrap();
-    fs::write(out.join("favicon.svg"), include_str!("favicon.svg")).unwrap();
+    write(&out.join("style.css"), page::style());
+    write(&out.join("favicon.svg"), include_str!("favicon.svg"));
     fs::copy(
         out.join(home).with_extension("html"),
         out.join("index.html"),
