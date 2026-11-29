@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name} · {site}</title>
+<link rel="stylesheet" href="{up}style.css">
+<link rel="icon" href="{up}favicon.svg">
+</head>
+<body>
+<input type="checkbox" id="menu" hidden>
+<aside>
+<header><a href="{up}index.html">{site}</a><label for="menu">Menu</label></header>
+<nav>{tree}</nav>
+<section class="recent"><h2>Recently changed</h2><ul>{recent}</ul></section>
+</aside>
+<main>
+<p class="path">{path}</p>
+<article>
+{body}
+</article>
+<footer>
+{graph}
+<div class="links">
+<section><h2>Linked from</h2>{linked_from}</section>
+<section><h2>Links to</h2>{links_to}</section>
+</div>
+</footer>
+</main>
+</body>
+</html>
