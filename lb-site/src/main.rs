@@ -99,7 +99,12 @@ impl Site {
     }
 
     pub fn href(&self, from: Uuid, to: Uuid) -> String {
-        format!("{}{}", self.up(from), self.url(to))
+        let url = self.url(to);
+        format!(
+            "{}{}",
+            self.up(from),
+            url.strip_suffix(".html").unwrap_or(&url)
+        )
     }
 
     pub fn dest(&self, from: Uuid, dest: &str, kind: LinkKind) -> String {
