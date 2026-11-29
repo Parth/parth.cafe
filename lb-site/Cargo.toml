@@ -12,9 +12,6 @@ egui = "0.37.0"
 lb-rs = { git = "https://github.com/lockbook/lockbook", rev = "448bbb810c86a735fbce24bb8ba1303132f93c02" }
 workspace = { git = "https://github.com/lockbook/lockbook", rev = "448bbb810c86a735fbce24bb8ba1303132f93c02" }
 
-[profile.dev]
-debug = false
-
 [patch.crates-io]
 typst = { git = "https://github.com/lockbook/typst", rev = "9b98d3705845cf85e2f1923335d3077abd87259a" }
 typst-eval = { git = "https://github.com/lockbook/typst", rev = "9b98d3705845cf85e2f1923335d3077abd87259a" }
