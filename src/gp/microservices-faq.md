@@ -38,13 +38,13 @@ You can configure a reverse proxy to only send traffic from a particular route t
 
 You should organize code to separate concerns. Your API framework probably supports the idea of routes, your language probably supports modules, packages or libraries.
 
-## Isn't a microservice architecture more resiliant to failures?
+## Isn't a microservice architecture more resilient to failures?
 
 Most architectures have several single points that if failed would result in a total system outage. Generally this is your database. Reasoning about multiple databases is usually not worthwhile and causes more outages than it prevents. More often than not the components of a microservice depend on each other, and there are very few "unimportant" components. In the streaming example, it's very likely that lots of interactions will cause you to engage with the `Account` service to see if a user exists, or the `Billing` service to see if they're allowed to watch something. If there's a significant defect in any major component, it's usually a total outage for most customers.
 
 Microservices don't reduce the need for strong engineering processes that would catch defects (like docs, tests, pr reviews, and other forms of QA).
 
-## Microservices allows team A to work indepenedently of team B
+## Microservices allows team A to work independently of team B
 
 This is usually an organizational problem microservices is hiding.
 

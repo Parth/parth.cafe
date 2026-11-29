@@ -108,9 +108,10 @@ It's hard and maybe not in my best interest to form a narritive about things tha
 * Tell tale heart 
 * Metamorphosis
 * American psycho
-* Metamorphasis
+* Metamorphosis
 * The Alchemist
 * Re-Read: **Harry Potter Series**
+* The Odyssey
 * Farseer trilogy
 
 # Reading Backlog
