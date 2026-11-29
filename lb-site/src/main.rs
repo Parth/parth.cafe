@@ -2,13 +2,12 @@ mod graph;
 mod page;
 mod render;
 
-use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 
+use lb_rs::blocking::Lb;
+use lb_rs::model::core_config::Config;
 use lb_rs::model::file::File;
-use lb_rs::model::file_metadata::FileType;
 use lb_rs::Uuid;
 use workspace_rs::file_cache::{split_fragment, wiki_fragment, wiki_title, FilesExt};
 use workspace_rs::links::{read_note, LinkKind};
@@ -19,77 +18,55 @@ const RECENT: usize = 6;
 
 pub struct Site {
     pub title: String,
+    pub lb: Lb,
     pub files: Vec<File>,
-    pub disk: HashMap<Uuid, PathBuf>,
     pub index: NoteIndex,
-    pub recent: Vec<(Uuid, String)>,
 }
 
 impl Site {
-    fn read(title: String, src: &Path) -> Self {
-        let root = Uuid::new_v4();
-        let mut site = Site {
-            title,
-            files: vec![file(root, root, "", FileType::Folder)],
-            disk: HashMap::new(),
-            index: NoteIndex::default(),
-            recent: vec![],
-        };
-        site.walk(src, root);
-        for note in site.notes() {
-            let md = fs::read_to_string(&site.disk[&note]).unwrap();
-            site.index.insert(note, read_note(&md));
+    fn read(folder: &str) -> Self {
+        let lb = Lb::init(Config::cli_config("lb-site")).unwrap();
+        if lb.get_account().is_err() {
+            let key = std::env::var("LB_ACCOUNT_SECRET").unwrap();
+            lb.import_account(key.trim(), std::env::var("API_URL").ok().as_deref())
+                .unwrap();
         }
-        site.recent = site.changes(src);
+        lb.sync().unwrap();
+
+        let root = lb.get_by_path(folder).unwrap().id;
+        let mut files = lb.get_and_get_children_recursively(&root).unwrap();
+        for file in &mut files {
+            if file.id == root {
+                file.parent = root;
+            }
+        }
+        let mut site = Site {
+            title: folder.to_string(),
+            lb,
+            files,
+            index: NoteIndex::default(),
+        };
+        for note in site.notes() {
+            site.index.insert(note, read_note(&site.text(note)));
+        }
         site
     }
 
-    fn changes(&self, src: &Path) -> Vec<(Uuid, String)> {
-        let log = Command::new("git")
-            .args([
-                "-c",
-                "core.quotepath=false",
-                "log",
-                "--format=%x00%cs",
-                "--name-only",
-                "--relative",
-            ])
-            .current_dir(src)
-            .output()
-            .map(|log| String::from_utf8_lossy(&log.stdout).into_owned())
-            .unwrap_or_default();
-        let mut recent: Vec<(Uuid, String)> = vec![];
-        let mut date = "";
-        for line in log.lines() {
-            if let Some(committed) = line.strip_prefix('\0') {
-                date = committed;
-            } else if let Some(file) = self.files.by_path(&format!("/{line}")) {
-                if is_note(file) && recent.iter().all(|(id, _)| *id != file.id) {
-                    recent.push((file.id, date.to_string()));
-                }
-            }
-        }
-        recent.truncate(RECENT);
-        recent
+    pub fn text(&self, id: Uuid) -> String {
+        String::from_utf8_lossy(&self.lb.read_document(id, false).unwrap()).into_owned()
     }
 
-    fn walk(&mut self, dir: &Path, parent: Uuid) {
-        let mut entries: Vec<_> = fs::read_dir(dir).unwrap().map(|e| e.unwrap()).collect();
-        entries.sort_by_key(|e| e.file_name());
-        for entry in entries {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if name.starts_with('.') {
-                continue;
-            }
-            let id = Uuid::new_v4();
-            if entry.path().is_dir() {
-                self.files.push(file(id, parent, &name, FileType::Folder));
-                self.walk(&entry.path(), id);
-            } else {
-                self.files.push(file(id, parent, &name, FileType::Document));
-                self.disk.insert(id, entry.path());
-            }
-        }
+    pub fn recent(&self) -> Vec<(Uuid, String)> {
+        let mut notes: Vec<&File> = self.files.iter().filter(|f| is_note(f)).collect();
+        notes.sort_by_key(|f| std::cmp::Reverse(f.last_modified));
+        notes
+            .into_iter()
+            .take(RECENT)
+            .map(|f| {
+                let changed = chrono::DateTime::from_timestamp_millis(f.last_modified as i64);
+                (f.id, changed.unwrap().format("%Y-%m-%d").to_string())
+            })
+            .collect()
     }
 
     pub fn notes(&self) -> Vec<Uuid> {
@@ -164,39 +141,25 @@ impl Site {
     }
 }
 
-fn file(id: Uuid, parent: Uuid, name: &str, file_type: FileType) -> File {
-    File {
-        id,
-        parent,
-        name: name.to_string(),
-        file_type,
-        last_modified: 0,
-        last_modified_by: String::new(),
-        owner: String::new(),
-        shares: vec![],
-        size_bytes: 0,
-    }
-}
-
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [src, out, title, home] = &args[..] else {
-        eprintln!("usage: lb-site <src> <out> <title> <home>");
+    let [folder, out, home] = &args[..] else {
+        eprintln!("usage: lb-site <folder> <out> <home>");
         std::process::exit(1);
     };
     let out = Path::new(out);
-    let site = Site::read(title.clone(), Path::new(src));
+    let site = Site::read(folder);
     let graph = graph::Graph::new(&site);
     let mut code = render::Code::default();
 
-    for (&id, path) in &site.disk {
-        let to = out.join(site.url(id));
+    for file in site.files.iter().filter(|f| f.is_document()) {
+        let to = out.join(site.url(file.id));
         fs::create_dir_all(to.parent().unwrap()).unwrap();
-        if site.is_note(id) {
-            let body = render::body(&site, id, &fs::read_to_string(path).unwrap(), &mut code);
-            fs::write(to, page::page(&site, &graph, id, &body)).unwrap();
+        if is_note(file) {
+            let body = render::body(&site, file.id, &site.text(file.id), &mut code);
+            fs::write(to, page::page(&site, &graph, file.id, &body)).unwrap();
         } else {
-            fs::copy(path, to).unwrap();
+            fs::write(to, site.lb.read_document(file.id, false).unwrap()).unwrap();
         }
     }
     fs::write(out.join("style.css"), page::style()).unwrap();

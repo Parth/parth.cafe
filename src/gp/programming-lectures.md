@@ -1,5 +1,0 @@
-# Structure 
-* Concept
-* Practical
-* Homework
-

@@ -91,12 +91,12 @@ fn tree(site: &Site, folder: Uuid, here: Uuid, html: &mut String) {
 
 fn recent(site: &Site, here: Uuid) -> String {
     let mut html = String::new();
-    for (id, date) in &site.recent {
+    for (id, date) in site.recent() {
         write!(
             html,
             "<li>{}>{}<time>{date}</time></a></li>",
-            link(site, here, *id),
-            text(site.name(*id))
+            link(site, here, id),
+            text(site.name(id))
         )
         .unwrap();
     }

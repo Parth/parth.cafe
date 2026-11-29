@@ -2704,6 +2704,7 @@ dependencies = [
 name = "lb-site"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "comrak",
  "egui",
  "lb-rs",
