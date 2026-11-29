@@ -77,7 +77,9 @@ impl Graph {
             let (low, high) = at
                 .iter()
                 .map(axis)
-                .fold((f32::MAX, f32::MIN), |(low, high), v| (low.min(v), high.max(v)));
+                .fold((f32::MAX, f32::MIN), |(low, high), v| {
+                    (low.min(v), high.max(v))
+                });
             (low, (high - low).max(f32::EPSILON))
         };
         let ((left, wide), (top, tall)) = (span(|p| p.0), span(|p| p.1));

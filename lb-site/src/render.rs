@@ -2,14 +2,14 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::time::{Duration, Instant};
 
-use comrak::Arena;
 use comrak::html::{escape, escape_href};
 use comrak::nodes::{AstNode, NodeValue};
+use comrak::Arena;
 use lb_rs::Uuid;
 use workspace_rs::links::LinkKind;
 use workspace_rs::syntax::{Lang, Role};
-use workspace_rs::tab::markdown_editor::MdRender;
 use workspace_rs::tab::markdown_editor::fragment::headings_in;
+use workspace_rs::tab::markdown_editor::MdRender;
 
 use crate::Site;
 
@@ -21,7 +21,10 @@ pub fn body(site: &Site, id: Uuid, md: &str, code: &mut Code) -> String {
     let root = comrak::parse_document(&arena, md, &options);
 
     for (node, heading) in headings_in(root) {
-        let anchor = format!("<a class=\"anchor\" id=\"{0}\" href=\"#{0}\"></a>", heading.slug);
+        let anchor = format!(
+            "<a class=\"anchor\" id=\"{0}\" href=\"#{0}\"></a>",
+            heading.slug
+        );
         node.prepend(arena.alloc(NodeValue::Raw(anchor).into()));
     }
 
@@ -41,9 +44,10 @@ pub fn body(site: &Site, id: Uuid, md: &str, code: &mut Code) -> String {
                 node.data.borrow_mut().value = NodeValue::WikiLink(link);
                 None
             }
-            NodeValue::Image(link) => {
-                Some(image(&site.dest(id, &link.url, LinkKind::Image), &text(node)))
-            }
+            NodeValue::Image(link) => Some(image(
+                &site.dest(id, &link.url, LinkKind::Image),
+                &text(node),
+            )),
             NodeValue::CodeBlock(block) => code.block(&block.info, &block.literal),
             _ => None,
         };

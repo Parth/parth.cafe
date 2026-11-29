@@ -5,20 +5,24 @@ mod render;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
-use lb_rs::Uuid;
 use lb_rs::model::file::File;
 use lb_rs::model::file_metadata::FileType;
-use workspace_rs::file_cache::{FilesExt, split_fragment, wiki_fragment, wiki_title};
-use workspace_rs::links::{LinkKind, read_note};
-use workspace_rs::note_index::{Backlink, NoteIndex, is_note, locate};
+use lb_rs::Uuid;
+use workspace_rs::file_cache::{split_fragment, wiki_fragment, wiki_title, FilesExt};
+use workspace_rs::links::{read_note, LinkKind};
+use workspace_rs::note_index::{is_note, locate, Backlink, NoteIndex};
 use workspace_rs::tab::markdown_editor::fragment::find_heading;
+
+const RECENT: usize = 6;
 
 pub struct Site {
     pub title: String,
     pub files: Vec<File>,
     pub disk: HashMap<Uuid, PathBuf>,
     pub index: NoteIndex,
+    pub recent: Vec<(Uuid, String)>,
 }
 
 impl Site {
@@ -29,13 +33,44 @@ impl Site {
             files: vec![file(root, root, "", FileType::Folder)],
             disk: HashMap::new(),
             index: NoteIndex::default(),
+            recent: vec![],
         };
         site.walk(src, root);
         for note in site.notes() {
             let md = fs::read_to_string(&site.disk[&note]).unwrap();
             site.index.insert(note, read_note(&md));
         }
+        site.recent = site.changes(src);
         site
+    }
+
+    fn changes(&self, src: &Path) -> Vec<(Uuid, String)> {
+        let log = Command::new("git")
+            .args([
+                "-c",
+                "core.quotepath=false",
+                "log",
+                "--format=%x00%cs",
+                "--name-only",
+                "--relative",
+            ])
+            .current_dir(src)
+            .output()
+            .map(|log| String::from_utf8_lossy(&log.stdout).into_owned())
+            .unwrap_or_default();
+        let mut recent: Vec<(Uuid, String)> = vec![];
+        let mut date = "";
+        for line in log.lines() {
+            if let Some(committed) = line.strip_prefix('\0') {
+                date = committed;
+            } else if let Some(file) = self.files.by_path(&format!("/{line}")) {
+                if is_note(file) && recent.iter().all(|(id, _)| *id != file.id) {
+                    recent.push((file.id, date.to_string()));
+                }
+            }
+        }
+        recent.truncate(RECENT);
+        recent
     }
 
     fn walk(&mut self, dir: &Path, parent: Uuid) {
@@ -92,10 +127,15 @@ impl Site {
 
     pub fn dest(&self, from: Uuid, dest: &str, kind: LinkKind) -> String {
         let (located, fragment) = match kind {
-            LinkKind::Wiki => (self.files.locate_wikilink(dest, from), wiki_fragment(dest).1),
+            LinkKind::Wiki => (
+                self.files.locate_wikilink(dest, from),
+                wiki_fragment(dest).1,
+            ),
             _ => (self.files.locate_link(dest, from), split_fragment(dest).1),
         };
-        let Some((to, _)) = located else { return dest.to_string() };
+        let Some((to, _)) = located else {
+            return dest.to_string();
+        };
         let anchor = fragment
             .and_then(|fragment| {
                 let headings = self.index.headings(to)?;
@@ -161,5 +201,9 @@ fn main() {
     }
     fs::write(out.join("style.css"), page::style()).unwrap();
     fs::write(out.join("favicon.svg"), include_str!("favicon.svg")).unwrap();
-    fs::copy(out.join(home).with_extension("html"), out.join("index.html")).unwrap();
+    fs::copy(
+        out.join(home).with_extension("html"),
+        out.join("index.html"),
+    )
+    .unwrap();
 }

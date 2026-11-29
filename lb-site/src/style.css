@@ -65,7 +65,8 @@ header label {
   cursor: pointer;
 }
 
-nav ul {
+nav ul,
+.recent ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -78,6 +79,7 @@ nav ul ul {
 }
 
 nav a,
+.recent a,
 nav summary {
   display: block;
   padding: 0.28rem 0.5rem 0.28rem 1.45rem;
@@ -116,6 +118,7 @@ nav details[open] > summary::before {
 }
 
 nav a:hover,
+.recent a:hover,
 nav summary:hover {
   background: var(--bg2);
   color: var(--fg);
@@ -124,6 +127,27 @@ nav summary:hover {
 nav a[aria-current] {
   color: var(--fg);
   font-weight: 650;
+}
+
+.recent {
+  margin-top: 1.75rem;
+}
+
+.recent h2 {
+  margin: 0 0 0.4rem;
+  padding-left: 1.45rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recent time {
+  display: block;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
 }
 
 main {
@@ -468,7 +492,13 @@ footer {
     padding: 0.9rem 0 0.5rem;
   }
 
-  #menu:checked ~ aside nav {
+  .recent {
+    display: none;
+    margin-top: 0.75rem;
+  }
+
+  #menu:checked ~ aside nav,
+  #menu:checked ~ aside .recent {
     display: block;
   }
 

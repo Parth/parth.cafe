@@ -2,12 +2,12 @@ use std::fmt::Write as _;
 
 use comrak::html::{escape, escape_href};
 use lb_rs::Uuid;
-use workspace_rs::file_cache::{FilesExt, path_segments, wiki_title};
-use workspace_rs::note_index::{Backlink, is_note};
+use workspace_rs::file_cache::{path_segments, wiki_title, FilesExt};
+use workspace_rs::note_index::{is_note, Backlink};
 use workspace_rs::theme::palette_v2::{Mode, Palette, Theme};
 
-use crate::Site;
 use crate::graph::Graph;
+use crate::Site;
 
 pub fn page(site: &Site, graph: &Graph, id: Uuid, body: &str) -> String {
     let mut tree = String::new();
@@ -18,6 +18,7 @@ pub fn page(site: &Site, graph: &Graph, id: Uuid, body: &str) -> String {
         site = text(&site.title),
         up = site.up(id),
         tree = tree,
+        recent = recent(site, id),
         path = text(&path(site, id)),
         body = body,
         graph = graph.svg(site, id),
@@ -57,17 +58,49 @@ fn tree(site: &Site, folder: Uuid, here: Uuid, html: &mut String) {
     for child in site.files.children(folder) {
         let within = site.files.descendents(child.id);
         if child.is_folder() && within.iter().any(|f| is_note(f)) {
-            let open = if within.iter().any(|f| f.id == here) { " open" } else { "" };
-            write!(html, "<li><details{open}><summary>{}</summary>", text(&child.name)).unwrap();
+            let open = if within.iter().any(|f| f.id == here) {
+                " open"
+            } else {
+                ""
+            };
+            write!(
+                html,
+                "<li><details{open}><summary>{}</summary>",
+                text(&child.name)
+            )
+            .unwrap();
             tree(site, child.id, here, html);
             html.push_str("</details></li>");
         } else if is_note(child) {
-            let current = if child.id == here { " aria-current=\"page\"" } else { "" };
+            let current = if child.id == here {
+                " aria-current=\"page\""
+            } else {
+                ""
+            };
             let name = text(wiki_title(&child.name));
-            write!(html, "<li>{}{current}>{name}</a></li>", link(site, here, child.id)).unwrap();
+            write!(
+                html,
+                "<li>{}{current}>{name}</a></li>",
+                link(site, here, child.id)
+            )
+            .unwrap();
         }
     }
     html.push_str("</ul>");
+}
+
+fn recent(site: &Site, here: Uuid) -> String {
+    let mut html = String::new();
+    for (id, date) in &site.recent {
+        write!(
+            html,
+            "<li>{}>{}<time>{date}</time></a></li>",
+            link(site, here, *id),
+            text(site.name(*id))
+        )
+        .unwrap();
+    }
+    html
 }
 
 fn linked_from(site: &Site, id: Uuid) -> String {
@@ -95,7 +128,13 @@ fn linked_from(site: &Site, id: Uuid) -> String {
 fn links_to(site: &Site, id: Uuid) -> String {
     let mut html = String::new();
     for to in site.links_to(id) {
-        write!(html, "<li>{}>{}</a></li>", link(site, id, to), text(&path(site, to))).unwrap();
+        write!(
+            html,
+            "<li>{}>{}</a></li>",
+            link(site, id, to),
+            text(&path(site, to))
+        )
+        .unwrap();
     }
     match html.is_empty() {
         true => "<p>This page links to no other pages.</p>".to_string(),

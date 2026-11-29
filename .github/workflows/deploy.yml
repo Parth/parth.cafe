@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'push' && github.ref || 'master' }}
+          fetch-depth: 0
       - name: Cache lb-site
         id: lb-site
         uses: actions/cache@v4
