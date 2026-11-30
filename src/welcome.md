@@ -4,13 +4,13 @@ I'm Parth, and this is the public component of my [second brain](https://www.bui
 
 I'm a programmer with many interests, but I'm primarily working on my startup [Lockbook](https://lockbook.net).
 
-In the **General Programming** section you can find some abstract ideas about [building products](gp/ideation.md) , my latest position [various programming topics](gp/microservices-faq.md) , and [other areas of exploration](gp/shipping-software.md).
+In the **General Programming** section you can find some abstract ideas about [building products](programming/ideation.md) , my latest position [various programming topics](programming/microservices-faq.md) , and [other areas of exploration](programming/shipping-software.md).
 
-**Lockbook** is secure note taking platform. If you'd like to learn more about it checkout [our website](https://lockbook.net). There you can learn more about the product, see some live demos, and dive deeper into Lockbook's product documentation. The [**Lockbook** section](lb/introducing-lockbook.md) here captures some of the aspects of the project I'm most proud to have contributed.
+**Lockbook** is secure note taking platform. If you'd like to learn more about it checkout [our website](https://lockbook.net). There you can learn more about the product, see some live demos, and dive deeper into Lockbook's product documentation. The [**Lockbook** section](lockbook/introducing-lockbook.md) here captures some of the aspects of the project I'm most proud to have contributed.
 
 I like working with my hands, the **wrenching** section catalogues my [journey](wrenching/vehicle-timeline.md) with various motorcycles, my project miata, and various other physical world pursuits.
 
-Finally **Life Tracking** is a place I can share things like what [books](lt/books.md) I'm reading, how I organize my [spaces](wrenching/home.md), and [anything else](wrenching/wrenching-levels.md) that's captured my interest.
+Finally **Life Tracking** is a place I can share things like what [books](life/books.md) I'm reading, how I organize my [spaces](wrenching/home.md), and [anything else](wrenching/wrenching-levels.md) that's captured my interest.
 
 Some handy links:
 - [Github: @Parth](https://github.com/parth) 

@@ -48,7 +48,7 @@ When you reach for one of these more advanced libraries, at least within Rust, t
 
 So if you're lucky you'll be in a situation where you can cross compile reliably, or you can leverage something like a build matrix on GitHub Actions to produce binaries for a bunch of platforms. This will probably be fine for your friend (depends on how based they are); they can probably download a binary, stick it in a path, and make it executable, but your mom still cannot do those things. Generally speaking, you *cannot just* download a binary and run it.
 
-Your binary will need things associated with it that make it executable, give it a nice icon. Even if you're just shipping a CLI and it's never going to reach your mom, do you really want to ship a binary without completions? Unfortunately all of these things bring us back to the **N Package Managers** problem (the app store is a package manager too). Maybe we have some tools to sidestep the [**N Shells Problem**](../lb/creating-a-sick-cli.md).
+Your binary will need things associated with it that make it executable, give it a nice icon. Even if you're just shipping a CLI and it's never going to reach your mom, do you really want to ship a binary without completions? Unfortunately all of these things bring us back to the **N Package Managers** problem (the app store is a package manager too). Maybe we have some tools to sidestep the [**N Shells Problem**](../lockbook/creating-a-sick-cli.md).
 
 But probably you're like me, and you're not lucky, and you're also not willing to tolerate the general state of things. You're willing to be radical, at least with the tools you depend on. So let's frame the problem slightly differently:
 
@@ -76,7 +76,7 @@ Because it's so heavy I can't really impose it on my team; I can't tell Adam, fo
 And so I'm left wanting a bit more from the tool that's going to occupy this spot in my toolbox. I'm happy with the load it's bearing for now, but I have motivations to research alternative ways of thinking about this problem.
 
 # The Rust Approach
-I've mentioned in a few places how I like to keep my toolkit small. So if my programming language can solve a particular problem, I'll reach for that first before I reach for other things ([like sql](../lb/db-rs.md)).
+I've mentioned in a few places how I like to keep my toolkit small. So if my programming language can solve a particular problem, I'll reach for that first before I reach for other things ([like sql](../lockbook/db-rs.md)).
 
 I touched on how Nix allows you to do config in an actual programming language. Also worth talking about in this domain are the products made by Suckless.
 

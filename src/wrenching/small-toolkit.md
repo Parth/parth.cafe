@@ -10,7 +10,7 @@
 - [Super Snips](https://www.amazon.com/KNIPEX-Tools-125-Electronics-Super-Knips/dp/B005EXOE5U/ref=sr_1_1_pp?crid=1TH0TN867M8Z7&dib=eyJ2IjoiMSJ9.vOy8l6aYmZdBY0UL7H5BmkRv6r-ub3h_L74xDUiLdqD_vB17wIj0l9HRgTHjEga78wTSOkj5BXSGoRds6uhIWoQD4oCeQ7pddjEqdUOyx5mO9eEg48tg-0T87sYev5dWxfGbjtkwU2AsPMn6-pnhBC1EKyB4K-535qzptKNrV3Q7Vlfur75S34kIjujg1EdTOdgM2qKZWL90Jy5oiH6eYFIxqIqctGS8awB2VZThyPv-H3MW4tK8VSAJObEjcHkpxcvTwwJXSopso4VwcKad-zF_N3I-B49muXD--A1KEZg.X7YPk5wnjiad75JxM-Lbt0GRxHk4UMggxzon2PARJCY&dib_tag=se&keywords=knipex%2Bcutters&qid=1750646794&sprefix=knipex%2Bcutters%2B%2Caps%2C106&sr=8-1&th=1)
 - Carpenter's Pencil
 
-The toolkit that lives in [my car](../lt/object-cache.md).
+The toolkit that lives in [my car](../life/object-cache.md).
 
 *considering exploring [this laser tape measure](https://www.amazon.com/Klein-Tools-93LDM100C-Compact-Distance/dp/B09VJS94G3/ref=sr_1_9?crid=355PO8TRDH3IB&dib=eyJ2IjoiMSJ9.2Pgon-OlyfxLnz4zzLz2SNGGj6y-uxilqO6jTmp6vAukOEnJZ0cRwliUaF04QOaAlXe-10eMqAFLxT2_Fw9gkFtT5Hz_Kik4NQMgoTAW9v-X-nacAyBXw1Ks08Ww6WMDODLoe-AxrGCG_UehV0mDKbc710U8AIkAMV0s32ip938Oh82oUCdHgJpvfMULudRqAUlGoBbrALi6iYODEkCETKMQ9ACG9jWVP8LVhwfAjc_fzgC6ZMD0ZlK8InTc1TpcGYRoFc10DaYGPffL5hVGFSUCfCm7Yh1ECYSSjl0v7Uc.lWkj-gaYR7ootCIGtqOLkzdN4XTq8OeS441HOSsG7Ss&dib_tag=se&keywords=laser%2Btape%2Bmeasure&qid=1750643663&sprefix=laser%2Btape%2Bmeasure%2Caps%2C106&sr=8-9&th=1).*
 
