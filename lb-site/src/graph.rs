@@ -184,56 +184,88 @@ impl Graph {
             _ => 0.0,
         };
 
-        let (hx, hy) = self.at[here];
-        let letters = site.name(self.nodes[here]).chars().count() as f32;
-        let spots: Vec<(&str, f32, f32)> = [6.0, 18.0]
-            .iter()
-            .map(|out| ring(here) + out)
-            .flat_map(|gap| {
-                [
-                    ("middle", hx, hy - gap),
-                    ("middle", hx, hy + gap + 8.0),
-                    ("start", hx + gap, hy + 4.0),
-                    ("end", hx - gap, hy + 4.0),
-                    ("start", hx + gap - 4.0, hy - gap + 2.0),
-                    ("end", hx - gap + 4.0, hy - gap + 2.0),
-                    ("start", hx + gap - 4.0, hy + gap + 6.0),
-                    ("end", hx - gap + 4.0, hy + gap + 6.0),
-                ]
-            })
-            .collect();
-        let cost = |&(anchor, x, y): &(&str, f32, f32)| {
-            TEXT.iter()
-                .map(|&(letter, rise, drop)| {
-                    let width = letters * letter;
-                    let left = match anchor {
-                        "start" => x,
-                        "end" => x - width,
-                        _ => x - width / 2.0,
-                    };
-                    let (right, top, bottom) = (left + width, y - rise, y + drop);
-                    let covers = |(x, y): (f32, f32), pad: f32| {
-                        left - pad < x && x < right + pad && top - pad < y && y < bottom + pad
-                    };
-                    let dots = (0..self.nodes.len())
-                        .filter(|&n| n != here && covers(self.at[n], radius(n) + 3.0))
-                        .count();
-                    let lines = near
-                        .iter()
-                        .flat_map(|&n| (1..20).map(move |step| (self.at[n], step as f32 / 20.0)))
-                        .filter(|&((x, y), along)| {
-                            covers((hx + (x - hx) * along, hy + (y - hy) * along), 1.0)
-                        })
-                        .count();
-                    let outside = left < 0.0 || right > WIDTH || top < 0.0 || bottom > HEIGHT;
-                    dots as f32 * 40.0 + lines as f32 + if outside { 100.0 } else { 0.0 }
-                })
-                .sum::<f32>()
+        let text = |i: usize| {
+            let (name, words) = (site.name(self.nodes[i]), self.words[i]);
+            match (i == here, words) {
+                (true, _) => name.to_string(),
+                (false, 1) => format!("{name} · 1 word"),
+                (false, _) => format!("{name} · {words} words"),
+            }
         };
-        let name = *spots
-            .iter()
-            .min_by(|a, b| cost(a).total_cmp(&cost(b)))
-            .unwrap();
+        let frame =
+            |i: usize, (anchor, x, y): (&str, f32, f32), (letter, rise, drop): (f32, f32, f32)| {
+                let width = text(i).chars().count() as f32 * letter;
+                let left = match anchor {
+                    "start" => x,
+                    "end" => x - width,
+                    _ => x - width / 2.0,
+                };
+                (left, left + width, y - rise, y + drop)
+            };
+        let place = |i: usize, taken: Option<(&'static str, f32, f32)>| {
+            let (x, y) = self.at[i];
+            let half = text(i).chars().count() as f32 * TEXT[0].0 / 2.0;
+            let middle = x.clamp(half.min(WIDTH / 2.0), (WIDTH - half).max(WIDTH / 2.0));
+            let spots: Vec<(&str, f32, f32)> = [6.0, 18.0, 30.0]
+                .iter()
+                .take(if taken.is_some() { 3 } else { 2 })
+                .map(|out| radius(i).max(ring(i)) + out)
+                .flat_map(|gap| {
+                    [
+                        ("middle", middle, y - gap),
+                        ("middle", middle, y + gap + 8.0),
+                        ("start", x + gap, y + 4.0),
+                        ("end", x - gap, y + 4.0),
+                        ("start", x + gap - 4.0, y - gap + 2.0),
+                        ("end", x - gap + 4.0, y - gap + 2.0),
+                        ("start", x + gap - 4.0, y + gap + 6.0),
+                        ("end", x - gap + 4.0, y + gap + 6.0),
+                        ("start", x - 4.0, y - gap),
+                        ("end", x + 4.0, y - gap),
+                        ("start", x - 4.0, y + gap + 8.0),
+                        ("end", x + 4.0, y + gap + 8.0),
+                    ]
+                })
+                .collect();
+            let cost = |&spot: &(&str, f32, f32)| {
+                TEXT.iter()
+                    .zip([1.0, if taken.is_some() { 0.25 } else { 1.0 }])
+                    .map(|(&size, weight)| {
+                        let (left, right, top, bottom) = frame(i, spot, size);
+                        let covers = |(x, y): (f32, f32), pad: f32| {
+                            left - pad < x && x < right + pad && top - pad < y && y < bottom + pad
+                        };
+                        let dots = (0..self.nodes.len())
+                            .filter(|&n| n != i)
+                            .flat_map(|n| [(n, radius(n)), (n, radius(n) + 3.0)])
+                            .filter(|&(n, pad)| covers(self.at[n], pad))
+                            .count();
+                        let lines = touches(i)
+                            .map(|&(a, b)| self.at[if a == i { b } else { a }])
+                            .flat_map(|to| (1..20).map(move |step| (to, step as f32 / 20.0)))
+                            .filter(|&((tx, ty), along)| {
+                                covers((x + (tx - x) * along, y + (ty - y) * along), 1.0)
+                            })
+                            .count();
+                        let outside = (-left).max(right - WIDTH).max(-top).max(bottom - HEIGHT);
+                        let names = taken.is_some_and(|taken| {
+                            let (l, r, t, b) = frame(here, taken, size);
+                            left < r && l < right && top < b && t < bottom
+                        });
+                        weight
+                            * (dots as f32 * 40.0
+                                + lines as f32
+                                + outside.max(0.0) * 2.0
+                                + if names { 40.0 } else { 0.0 })
+                    })
+                    .sum::<f32>()
+            };
+            *spots
+                .iter()
+                .min_by(|a, b| cost(a).total_cmp(&cost(b)))
+                .unwrap()
+        };
+        let name = place(here, None);
 
         let mut svg = format!(
             "<svg class=\"graph\" viewBox=\"0 0 {WIDTH} {HEIGHT}\" role=\"img\" aria-label=\"Links between pages\">"
@@ -273,7 +305,7 @@ impl Graph {
                 let ((x, y), radius, ring) = (self.at[i], radius(i), ring(i));
                 let (anchor, label_x, label_y) = match i {
                     _ if i == here => name,
-                    _ => ("middle", x, y + radius.max(ring) + 13.0),
+                    _ => place(i, Some(name)),
                 };
                 write!(svg, "<a class=\"f{} {class}\" href=\"", self.groups[i]).unwrap();
                 escape_href(&mut svg, &site.href(self.nodes[here], id), false).unwrap();
@@ -294,12 +326,7 @@ impl Graph {
                     "<text text-anchor=\"{anchor}\" x=\"{label_x:.1}\" y=\"{label_y:.1}\">"
                 )
                 .unwrap();
-                escape(&mut svg, site.name(id)).unwrap();
-                if i != here {
-                    let words = self.words[i];
-                    let plural = if words == 1 { "" } else { "s" };
-                    write!(svg, " · {words} word{plural}").unwrap();
-                }
+                escape(&mut svg, &text(i)).unwrap();
                 svg.push_str("</text></a>");
             }
         }
