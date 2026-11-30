@@ -19,7 +19,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: lb-site/target/release/lb-site
-          key: lb-site-${{ hashFiles('lb-site/Cargo.*', 'lb-site/rust-toolchain.toml', 'lb-site/src/**') }}
+          key: bin-${{ hashFiles('lb-site/Cargo.*', 'lb-site/rust-toolchain.toml', 'lb-site/src/**') }}
+      - name: Cache dependencies
+        if: steps.lb-site.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            lb-site/target
+          key: deps-${{ hashFiles('lb-site/Cargo.lock', 'lb-site/rust-toolchain.toml') }}
       - name: Build lb-site
         if: steps.lb-site.outputs.cache-hit != 'true'
         working-directory: lb-site
