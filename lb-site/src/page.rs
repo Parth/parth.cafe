@@ -29,7 +29,7 @@ pub fn page(site: &Site, graph: &Graph, id: Uuid, body: &str) -> String {
 
 pub fn style() -> String {
     let colors = |mode| {
-        let theme = Theme::default(mode);
+        let theme = Theme::intellij(mode);
         [
             ("bg", theme.neutral_bg()),
             ("bg2", theme.neutral_bg_secondary()),
