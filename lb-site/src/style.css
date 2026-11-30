@@ -1,6 +1,19 @@
 :root {
   --muted: color-mix(in srgb, var(--fg) 62%, var(--bg));
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --f1: #2a78d6;
+  --f2: #eb6834;
+  --f3: #1baf7a;
+  --f4: #eda100;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --f1: #3987e5;
+    --f2: #d95926;
+    --f3: #199e70;
+    --f4: #c98500;
+  }
 }
 
 * {
@@ -376,39 +389,101 @@ footer {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: 1.75rem;
   overflow: visible;
 }
 
 .graph line {
-  stroke: var(--line);
+  stroke: var(--bg3);
   stroke-width: 1;
 }
 
 .graph line.on {
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke: var(--fg);
+  stroke-width: 1.2;
+}
+
+.graph a,
+.graph line {
+  transition: opacity 0.12s;
 }
 
 .graph circle {
-  fill: var(--line);
+  fill: var(--c, var(--line));
   stroke: transparent;
   stroke-width: 12;
-  transition: fill 0.12s;
 }
 
-.graph .near circle {
-  fill: var(--fg);
+.graph .ring {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.2;
+  pointer-events: none;
 }
 
-.graph .here circle,
-.graph a:hover circle {
-  fill: var(--accent);
+.graph .here .ring {
+  stroke-width: 2.2;
+}
+
+.f1 {
+  --c: var(--f1);
+}
+
+.f2 {
+  --c: var(--f2);
+}
+
+.f3 {
+  --c: var(--f3);
+}
+
+.f4 {
+  --c: var(--f4);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  margin: 0.25rem 0 1.75rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: default;
+}
+
+.key span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--line));
+}
+
+.key .mine {
+  color: var(--fg);
+}
+
+footer:has(.key .f0:hover) .graph a:not(.f0),
+footer:has(.key .f1:hover) .graph a:not(.f1),
+footer:has(.key .f2:hover) .graph a:not(.f2),
+footer:has(.key .f3:hover) .graph a:not(.f3),
+footer:has(.key .f4:hover) .graph a:not(.f4),
+footer:has(.key span:hover) .graph line {
+  opacity: 0.15;
 }
 
 .graph text {
   fill: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0;
   pointer-events: none;
   paint-order: stroke;
@@ -417,7 +492,6 @@ footer {
   transition: opacity 0.12s;
 }
 
-.graph .near text,
 .graph .here text,
 .graph a:hover text {
   opacity: 1;
