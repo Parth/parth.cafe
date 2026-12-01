@@ -47,7 +47,13 @@ impl Site {
             index: NoteIndex::default(),
         };
         for note in site.notes() {
-            site.index.insert(note, read_note(&site.text(note)));
+            let text = read_note(&site.text(note));
+            let draft = ("draft".into(), vec!["true".into()]);
+            if text.properties.contains(&draft) {
+                site.files.retain(|file| file.id != note);
+            } else {
+                site.index.insert(note, text);
+            }
         }
         site
     }
