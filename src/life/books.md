@@ -165,3 +165,4 @@ If someone recommends a book to me, it ends up here:
   + mastery robert green
   + man search for meaning
 + parker series: man carrying things
++ on the shortness of life seneca: ryan holiday
