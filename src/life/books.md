@@ -45,7 +45,7 @@ I was open to utilitarian ideas of effective altruism, spiritual ideas of just b
 ## After College
 
 Towards the end of senior year I also had the good fortune to experience a psychedelic trip with some of the people I respect the most in life. On graduating I was extended a full time offer from SAP, and soon after I would have a much more attractive offer from JP Morgan.
-On graduating, I lived in Jersey City with some of my closest friends, and the journey into self discovery continued. I read about traditional accounts of psychedlics, psychology, and neuroscience.
+On graduating, I lived in Jersey City with some of my closest friends, and the journey into self discovery continued. I read about traditional accounts of psychedelics, psychology, and neuroscience.
 
 + **Waking Up (Sam Harris)**
 + **Brave New World**
