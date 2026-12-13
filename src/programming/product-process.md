@@ -1,0 +1,2 @@
+# Product & Process
+This is the sort of page I know is just going to grow like the ramblings of a madman. So many of my thoughts these days across all sorts of topics end in "I suppose it's just a question of product or process".
